@@ -34,7 +34,7 @@ class StickerContentProvider : ContentProvider() {
         }
         if(path.firstOrNull()=="stickers"){
             val p=packs.firstOrNull{it.id==path.getOrNull(1)}?:throw IllegalArgumentException("Unknown sticker pack")
-            return MatrixCursor(arrayOf("sticker_file_name","sticker_emoji")).apply{(p.start..p.end).forEachIndexed{i,n->addRow(arrayOf("s$n.webp",p.emojis[i%p.emojis.size]))}}
+            return MatrixCursor(arrayOf("sticker_file_name","sticker_emoji")).apply{(p.start..minOf(p.end,p.start+29)).forEachIndexed{i,n->addRow(arrayOf("s$n.webp",p.emojis[i%p.emojis.size]))}}
         }
         throw IllegalArgumentException("Unknown URI: $uri")
     }
