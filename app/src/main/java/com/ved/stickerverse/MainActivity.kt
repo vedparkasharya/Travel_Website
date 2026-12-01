@@ -16,11 +16,9 @@ class MainActivity : Activity() {
     private val muted = Color.rgb(166, 168, 190)
     private val purple = Color.rgb(137, 111, 255)
     private val packs = listOf(
-        Pack("StickerVerse Reactions", "Funny replies & everyday moods", (1..100).map { "s$it.webp" }, "stickerverse_reactions", "😂 😎 🤯"),
+        Pack("StickerVerse Reactions", "Funny replies & everyday moods", (1..100).map { "s$it.webp" }, "stickerverse_funny", "😂 😎 🤯"),
         Pack("Love & Feelings", "Send a little love", (101..200).map { "s$it.webp" }, "stickerverse_love", "💖 🥰 💌"),
         Pack("Gen-Z Energy", "Big energy. Short replies.", (201..300).map { "s$it.webp" }, "stickerverse_genz", "🔥 ✨ 🚀"),
-        Pack("Animated Reactions", "Looping reactions & expressions", (1..6).map { "a$it.webp" }, "stickerverse_animated_reactions", "😂 😎 🤯", true),
-        Pack("Animated Gen-Z", "LOL · NO CAP · SLAY · BRUH", (7..12).map { "a$it.webp" }, "stickerverse_animated_genz", "🔥 ✨ 💅", true),
         Pack("Cute Animals & Mascots","Original cute creatures and pet moods",(301..400).map{"s$it.webp"},"stickerverse_animals","🐱 🐼 🐸"),
         Pack("Mood & Emotions","Happy, sad, angry and sleepy moods",(401..500).map{"s$it.webp"},"stickerverse_moods","😭 😍 😡"),
         Pack("Gaming & Anime-inspired","Original gamer and fantasy reactions",(501..600).map{"s$it.webp"},"stickerverse_gaming","🎮 ⚡ 🌟"),
