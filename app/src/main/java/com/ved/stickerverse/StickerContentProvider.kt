@@ -10,45 +10,49 @@ import java.io.File
 import java.io.FileNotFoundException
 
 class StickerContentProvider : ContentProvider() {
-    private data class Pack(val id: String, val name: String, val files: List<String>, val emojis: List<String>)
+    private data class Pack(val id:String,val name:String,val files:List<String>,val emojis:List<String>,val animated:Boolean=false)
     private val packs = listOf(
-        Pack("stickerverse_reactions", "StickerVerse Reactions", (1..8).map { "s$it.webp" }, listOf("😂", "😎", "🤯")),
-        Pack("stickerverse_love", "Love & Feelings", (9..16).map { "s$it.webp" }, listOf("💖", "🥰", "💌")),
-        Pack("stickerverse_genz", "Gen-Z Energy", (17..24).map { "s$it.webp" }, listOf("🔥", "✨", "🚀"))
+        Pack("stickerverse_reactions","StickerVerse Reactions",(1..8).map{"s$it.webp"},listOf("😂","😎","🤯")),
+        Pack("stickerverse_love","Love & Feelings",(9..16).map{"s$it.webp"},listOf("💖","🥰","💌")),
+        Pack("stickerverse_genz","Gen-Z Energy",(17..24).map{"s$it.webp"},listOf("🔥","✨","🚀")),
+        Pack("stickerverse_animated_reactions","Animated Reactions",(1..6).map{"a$it.webp"},listOf("😂","😎","🤯"),true),
+        Pack("stickerverse_animated_genz","Animated Gen-Z",(7..12).map{"a$it.webp"},listOf("🔥","✨","💅"),true)
     )
-    override fun onCreate() = true
-    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor {
-        val path = uri.pathSegments
-        if (path.firstOrNull() == "metadata") {
-            val cursor = MatrixCursor(arrayOf("sticker_pack_identifier", "sticker_pack_name", "sticker_pack_publisher", "sticker_pack_icon", "android_play_store_link", "ios_app_store_link", "publisher_email", "publisher_website", "privacy_policy_website", "license_agreement_website", "image_data_version", "avoid_cache", "animated_sticker_pack"))
-            val selected = if (path.size > 1) packs.filter { it.id == path[1] } else packs
-            selected.forEach { cursor.addRow(arrayOf(it.id, it.name, "Ved Prakash Arya", "tray.webp", "", "", "", "", "", "", "2", 0, 0)) }
-            return cursor
+    override fun onCreate()=true
+    override fun query(uri:Uri,projection:Array<out String>?,selection:String?,selectionArgs:Array<out String>?,sortOrder:String?):Cursor {
+        val path=uri.pathSegments
+        if(path.firstOrNull()=="metadata"){
+            val c=MatrixCursor(arrayOf("sticker_pack_identifier","sticker_pack_name","sticker_pack_publisher","sticker_pack_icon","android_play_store_link","ios_app_store_link","publisher_email","publisher_website","privacy_policy_website","license_agreement_website","image_data_version","avoid_cache","animated_sticker_pack"))
+            val selected=if(path.size>1)packs.filter{it.id==path[1]} else packs
+            selected.forEach{c.addRow(arrayOf(it.id,it.name,"Ved Prakash Arya","tray.webp","","","","","","","3",0,if(it.animated)1 else 0))}
+            return c
         }
-        if (path.firstOrNull() == "stickers") {
-            val pack = packs.firstOrNull { it.id == path.getOrNull(1) } ?: throw IllegalArgumentException("Unknown sticker pack")
-            return MatrixCursor(arrayOf("sticker_file_name", "sticker_emoji")).apply { pack.files.forEachIndexed { i, file -> addRow(arrayOf(file, pack.emojis[i % pack.emojis.size])) } }
+        if(path.firstOrNull()=="stickers"){
+            val p=packs.firstOrNull{it.id==path.getOrNull(1)}?:throw IllegalArgumentException("Unknown sticker pack")
+            return MatrixCursor(arrayOf("sticker_file_name","sticker_emoji")).apply{p.files.forEachIndexed{i,f->addRow(arrayOf(f,p.emojis[i%p.emojis.size]))}}
         }
         throw IllegalArgumentException("Unknown URI: $uri")
     }
-    override fun getType(uri: Uri) = "image/webp"
-    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
-    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?) = 0
-    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?) = 0
-    override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
-        val fileName = uri.lastPathSegment ?: throw FileNotFoundException()
-        if (fileName != "tray.webp" && packs.none { it.files.contains(fileName) }) throw FileNotFoundException(fileName)
-        val cache = if (fileName == "tray.webp") File(context!!.cacheDir, fileName).also { target ->
-            if (!target.exists()) {
-                val bitmap = android.graphics.Bitmap.createBitmap(96, 96, android.graphics.Bitmap.Config.ARGB_8888)
-                val canvas = android.graphics.Canvas(bitmap)
-                val paint = android.graphics.Paint(3).apply { color = 0xff896fff.toInt() }
-                canvas.drawRoundRect(android.graphics.RectF(4f, 4f, 92f, 92f), 24f, 24f, paint)
-                paint.color = android.graphics.Color.WHITE; paint.textSize = 58f; paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
-                canvas.drawText("S", 23f, 68f, paint)
-                target.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.WEBP, 90, it) }
-            }
-        } else StickerArt.writeWebp(context!!, fileName)
-        return ParcelFileDescriptor.open(cache, ParcelFileDescriptor.MODE_READ_ONLY)
+    override fun getType(uri:Uri)="image/webp"
+    override fun insert(uri:Uri,values:ContentValues?):Uri?=null
+    override fun delete(uri:Uri,selection:String?,selectionArgs:Array<out String>?)=0
+    override fun update(uri:Uri,values:ContentValues?,selection:String?,selectionArgs:Array<out String>?)=0
+    override fun openFile(uri:Uri,mode:String):ParcelFileDescriptor{
+        val file=uri.lastPathSegment?:throw FileNotFoundException()
+        val animated=packs.firstOrNull{it.animated&&it.files.contains(file)}
+        val target=if(animated!=null){
+            val out=File(context!!.cacheDir,file)
+            if(!out.exists()) context!!.assets.open("animated/$file").use{input->out.outputStream().use{input.copyTo(it)}}
+            out
+        } else {
+            if(file!="tray.webp"&&packs.none{!it.animated&&it.files.contains(file)})throw FileNotFoundException(file)
+            if(file=="tray.webp") File(context!!.cacheDir,file).also{f->if(!f.exists()){
+                val b=android.graphics.Bitmap.createBitmap(96,96,android.graphics.Bitmap.Config.ARGB_8888)
+                val c=android.graphics.Canvas(b);val p=android.graphics.Paint(3).apply{color=0xff896fff.toInt()}
+                c.drawRoundRect(android.graphics.RectF(4f,4f,92f,92f),24f,24f,p);p.color=android.graphics.Color.WHITE;p.textSize=58f;p.typeface=android.graphics.Typeface.DEFAULT_BOLD;c.drawText("S",23f,68f,p)
+                f.outputStream().use{b.compress(android.graphics.Bitmap.CompressFormat.WEBP,90,it)}
+            }} else StickerArt.writeWebp(context!!,file)
+        }
+        return ParcelFileDescriptor.open(target,ParcelFileDescriptor.MODE_READ_ONLY)
     }
 }
