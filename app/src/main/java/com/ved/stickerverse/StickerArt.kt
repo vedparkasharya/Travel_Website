@@ -6,10 +6,10 @@ import android.graphics.drawable.BitmapDrawable
 
 /** Original illustrated mascot stickers. Transparent canvas + white die-cut outline. */
 object StickerArt {
-    val words = listOf("COOL","LOL","OMG","BRUH","YAY","NOPE","LOVE","HUGS","MISS U","XOXO","THANKS","SORRY","BYE","HEY","GOOD NIGHT","GOOD MORNING","FIRE","SLAY","MOOD","VIBE","LETS GO","WIN","SAD","ANGRY")
+    val words = listOf("LOL","OMG","BRUH","YAY","NOPE","LOVE","HUGS","MISS U","XOXO","THANKS","SORRY","BYE","HEY","SLAY","MOOD","VIBE","FIRE","ICONIC","SUS","ATE","PERIOD","BESTIE","WOW","OOF","HAPPY","SAD","ANGRY","SLEEPY","HUNGRY","COOL","NICE","YES","NO","PLEASE","THANK U","GOOD NIGHT","GOOD MORNING","LET'S GO","WIN","GG","CRYING","SHOCKED","EXCITED","CHILL","BUSY","BRB","ADORBS","LEGEND")
     private val colors = intArrayOf(0xff7053ff.toInt(),0xffffa637.toInt(),0xffff5375.toInt(),0xff37b8ff.toInt(),0xffff5bbe.toInt(),0xff5a627d.toInt(),0xffff4182.toInt(),0xffff7da5.toInt(),0xff8263ff.toInt(),0xffff4b8c.toInt(),0xff26be91.toInt(),0xff5a9bff.toInt(),0xff9669ff.toInt(),0xffffa532.toInt(),0xff555ab4.toInt(),0xffffb241.toInt(),0xffff5f2d.toInt(),0xffff4ba5.toInt(),0xff5a6eff.toInt(),0xff37beb9.toInt(),0xffff8737.toInt(),0xff2dbe7d.toInt(),0xff5096dc.toInt(),0xfff54646.toInt())
-    fun fileIndex(file: String) = ((file.removePrefix("s").removeSuffix(".webp").toIntOrNull() ?: 1).coerceIn(1,24)-1)
-    fun title(file: String) = words[fileIndex(file)]
+    fun fileIndex(file: String) = ((file.removePrefix("s").removeSuffix(".webp").toIntOrNull() ?: 1).coerceIn(1,1000)-1)
+    fun title(file: String): String { val i=fileIndex(file); return words[i%words.size] + if(i>=words.size) " ${i/words.size+1}" else "" }
     private fun paint(color:Int, style:Paint.Style=Paint.Style.FILL, stroke:Float=0f)=Paint(Paint.ANTI_ALIAS_FLAG).apply{this.color=color;this.style=style;strokeWidth=stroke;strokeJoin=Paint.Join.ROUND;strokeCap=Paint.Cap.ROUND}
     fun render(file:String,size:Int=512):Bitmap {
         val i=fileIndex(file); val bmp=Bitmap.createBitmap(size,size,Bitmap.Config.ARGB_8888)

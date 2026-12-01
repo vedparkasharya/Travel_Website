@@ -11,12 +11,18 @@ import java.io.FileNotFoundException
 
 class StickerContentProvider : ContentProvider() {
     private data class Pack(val id:String,val name:String,val files:List<String>,val emojis:List<String>,val animated:Boolean=false)
-    private val packs = listOf(
-        Pack("stickerverse_reactions","StickerVerse Reactions",(1..8).map{"s$it.webp"},listOf("😂","😎","🤯")),
-        Pack("stickerverse_love","Love & Feelings",(9..16).map{"s$it.webp"},listOf("💖","🥰","💌")),
-        Pack("stickerverse_genz","Gen-Z Energy",(17..24).map{"s$it.webp"},listOf("🔥","✨","🚀")),
-        Pack("stickerverse_animated_reactions","Animated Reactions",(1..6).map{"a$it.webp"},listOf("😂","😎","🤯"),true),
-        Pack("stickerverse_animated_genz","Animated Gen-Z",(7..12).map{"a$it.webp"},listOf("🔥","✨","💅"),true)
+    private data class Pack(val id:String,val name:String,val start:Int,val end:Int,val emojis:List<String>)
+    private val packs=listOf(
+        Pack("stickerverse_funny","Funny & Meme Reactions",1,100,listOf("😂","🤣","😭")),
+        Pack("stickerverse_love","Love & Couple",101,200,listOf("💖","🥰","💌")),
+        Pack("stickerverse_genz","Gen-Z Slang & Attitude",201,300,listOf("🔥","💅","✨")),
+        Pack("stickerverse_animals","Cute Animals & Mascots",301,400,listOf("🐱","🐼","🐸")),
+        Pack("stickerverse_moods","Mood & Emotions",401,500,listOf("😭","😍","😡")),
+        Pack("stickerverse_gaming","Gaming & Anime-inspired",501,600,listOf("🎮","⚡","🌟")),
+        Pack("stickerverse_celebrate","Festivals & Celebrations",601,700,listOf("🎂","🎉","🎊")),
+        Pack("stickerverse_daily","Daily Chat & Work",701,800,listOf("👋","💬","🙌")),
+        Pack("stickerverse_lifestyle","Food & Lifestyle",801,900,listOf("🍕","☕","💤")),
+        Pack("stickerverse_wholesome","Pets & Wholesome",901,1000,listOf("🐻","💕","🌈"))
     )
     override fun onCreate()=true
     override fun query(uri:Uri,projection:Array<out String>?,selection:String?,selectionArgs:Array<out String>?,sortOrder:String?):Cursor {
@@ -24,12 +30,12 @@ class StickerContentProvider : ContentProvider() {
         if(path.firstOrNull()=="metadata"){
             val c=MatrixCursor(arrayOf("sticker_pack_identifier","sticker_pack_name","sticker_pack_publisher","sticker_pack_icon","android_play_store_link","ios_app_store_link","publisher_email","publisher_website","privacy_policy_website","license_agreement_website","image_data_version","avoid_cache","animated_sticker_pack"))
             val selected=if(path.size>1)packs.filter{it.id==path[1]} else packs
-            selected.forEach{c.addRow(arrayOf(it.id,it.name,"Ved Prakash Arya","tray.webp","","","","","","","3",0,if(it.animated)1 else 0))}
+            selected.forEach{c.addRow(arrayOf(it.id,it.name,"Ved Prakash Arya","tray.webp","","","","","","","3",0,0))}
             return c
         }
         if(path.firstOrNull()=="stickers"){
             val p=packs.firstOrNull{it.id==path.getOrNull(1)}?:throw IllegalArgumentException("Unknown sticker pack")
-            return MatrixCursor(arrayOf("sticker_file_name","sticker_emoji")).apply{p.files.forEachIndexed{i,f->addRow(arrayOf(f,p.emojis[i%p.emojis.size]))}}
+            return MatrixCursor(arrayOf("sticker_file_name","sticker_emoji")).apply{(p.start..p.end).forEachIndexed{i,n->addRow(arrayOf("s$n.webp",p.emojis[i%p.emojis.size]))}}
         }
         throw IllegalArgumentException("Unknown URI: $uri")
     }
@@ -45,7 +51,7 @@ class StickerContentProvider : ContentProvider() {
             if(!out.exists()) context!!.assets.open("animated/$file").use{input->out.outputStream().use{input.copyTo(it)}}
             out
         } else {
-            if(file!="tray.webp"&&packs.none{!it.animated&&it.files.contains(file)})throw FileNotFoundException(file)
+            if(file!="tray.webp"&&!file.matches(Regex("s([1-9][0-9]{0,2}|1000)\\.webp")))throw FileNotFoundException(file)
             if(file=="tray.webp") File(context!!.cacheDir,file).also{f->if(!f.exists()){
                 val b=android.graphics.Bitmap.createBitmap(96,96,android.graphics.Bitmap.Config.ARGB_8888)
                 val c=android.graphics.Canvas(b);val p=android.graphics.Paint(3).apply{color=0xff896fff.toInt()}

@@ -16,11 +16,18 @@ class MainActivity : Activity() {
     private val muted = Color.rgb(166, 168, 190)
     private val purple = Color.rgb(137, 111, 255)
     private val packs = listOf(
-        Pack("StickerVerse Reactions", "Funny replies & everyday moods", (1..8).map { "s$it.webp" }, "stickerverse_reactions", "😂 😎 🤯"),
-        Pack("Love & Feelings", "Send a little love", (9..16).map { "s$it.webp" }, "stickerverse_love", "💖 🥰 💌"),
-        Pack("Gen-Z Energy", "Big energy. Short replies.", (17..24).map { "s$it.webp" }, "stickerverse_genz", "🔥 ✨ 🚀"),
+        Pack("StickerVerse Reactions", "Funny replies & everyday moods", (1..100).map { "s$it.webp" }, "stickerverse_reactions", "😂 😎 🤯"),
+        Pack("Love & Feelings", "Send a little love", (101..200).map { "s$it.webp" }, "stickerverse_love", "💖 🥰 💌"),
+        Pack("Gen-Z Energy", "Big energy. Short replies.", (201..300).map { "s$it.webp" }, "stickerverse_genz", "🔥 ✨ 🚀"),
         Pack("Animated Reactions", "Looping reactions & expressions", (1..6).map { "a$it.webp" }, "stickerverse_animated_reactions", "😂 😎 🤯", true),
         Pack("Animated Gen-Z", "LOL · NO CAP · SLAY · BRUH", (7..12).map { "a$it.webp" }, "stickerverse_animated_genz", "🔥 ✨ 💅", true)
+        Pack("Cute Animals & Mascots","Original cute creatures and pet moods",(301..400).map{"s$it.webp"},"stickerverse_animals","🐱 🐼 🐸"),
+        Pack("Mood & Emotions","Happy, sad, angry and sleepy moods",(401..500).map{"s$it.webp"},"stickerverse_moods","😭 😍 😡"),
+        Pack("Gaming & Anime-inspired","Original gamer and fantasy reactions",(501..600).map{"s$it.webp"},"stickerverse_gaming","🎮 ⚡ 🌟"),
+        Pack("Festivals & Celebrations","Birthday and festive greetings",(601..700).map{"s$it.webp"},"stickerverse_celebrate","🎂 🎉 🎊"),
+        Pack("Daily Chat & Work","Everyday conversation replies",(701..800).map{"s$it.webp"},"stickerverse_daily","👋 💬 🙌"),
+        Pack("Food & Lifestyle","Foodie, coffee and weekend vibes",(801..900).map{"s$it.webp"},"stickerverse_lifestyle","🍕 ☕ 💤"),
+        Pack("Pets & Wholesome","Friendship and wholesome moments",(901..1000).map{"s$it.webp"},"stickerverse_wholesome","🐻 💕 🌈"),
     )
     private val favorites = mutableSetOf<String>()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -56,7 +63,7 @@ class MainActivity : Activity() {
         root.addView(search, LinearLayout.LayoutParams(-1, dp(50)))
         val tabs = LinearLayout(this).apply { orientation = 0; gravity = Gravity.CENTER_VERTICAL; setPadding(0, dp(12), 0, dp(12)) }
         tabs.addView(text("STICKER PACKS", 11f, muted, true), LinearLayout.LayoutParams(0, -2, 1f))
-        tabs.addView(text("24 ORIGINAL STICKERS", 11f, purple, true))
+        tabs.addView(text("1,000 ORIGINAL STICKERS", 11f, purple, true))
         root.addView(tabs)
         val scroll = ScrollView(this)
         val list = LinearLayout(this).apply { orientation = 1 }
