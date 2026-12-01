@@ -49,7 +49,7 @@ class MainActivity:ComponentActivity(){override fun onCreate(savedInstanceState:
     else->addRoundRect(androidx.compose.ui.geometry.RoundRect(Rect(cx-r,cy-r,cx+r,cy+r),androidx.compose.ui.geometry.CornerRadius(r*.35f)))
    }
   }
-  drawPath(p,Color.White,style=androidx.compose.ui.graphics.drawscope.Stroke(width=r*.22f,join=PathJoin.Round))
+  drawPath(p,Color.White,style=androidx.compose.ui.graphics.drawscope.Stroke(width=r*.22f))
   drawPath(p,color)
   if(shape==0||shape==2){drawCircle(Color.White,r*.2f,Offset(cx-r*.72f,cy-r*.68f));drawCircle(Color.White,r*.2f,Offset(cx+r*.72f,cy-r*.68f))}
   val dark=Color(0xFF29243A)
