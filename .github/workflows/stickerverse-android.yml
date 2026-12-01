@@ -1,13 +1,10 @@
 name: Build StickerVerse APK
-
 on:
   push:
     branches: [stickerverse-android]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -20,6 +17,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Install sticker asset tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python3 -m pip install --user pillow
+      - name: Generate animated WebP sticker packs
+        run: python3 tools/generate_animated_stickers.py
       - name: Build debug APK
         run: gradle --no-daemon assembleDebug
       - name: Upload APK
