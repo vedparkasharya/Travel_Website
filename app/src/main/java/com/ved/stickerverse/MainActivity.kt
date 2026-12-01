@@ -18,7 +18,9 @@ class MainActivity : Activity() {
     private val packs = listOf(
         Pack("StickerVerse Reactions", "Funny replies & everyday moods", (1..8).map { "s$it.webp" }, "stickerverse_reactions", "😂 😎 🤯"),
         Pack("Love & Feelings", "Send a little love", (9..16).map { "s$it.webp" }, "stickerverse_love", "💖 🥰 💌"),
-        Pack("Gen-Z Energy", "Big energy. Short replies.", (17..24).map { "s$it.webp" }, "stickerverse_genz", "🔥 ✨ 🚀")
+        Pack("Gen-Z Energy", "Big energy. Short replies.", (17..24).map { "s$it.webp" }, "stickerverse_genz", "🔥 ✨ 🚀"),
+        Pack("Animated Reactions", "Looping reactions & expressions", (1..6).map { "a$it.webp" }, "stickerverse_animated_reactions", "😂 😎 🤯", true),
+        Pack("Animated Gen-Z", "LOL · NO CAP · SLAY · BRUH", (7..12).map { "a$it.webp" }, "stickerverse_animated_genz", "🔥 ✨ 💅", true)
     )
     private val favorites = mutableSetOf<String>()
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -29,9 +31,20 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); showHome() }
 
+
+    private fun animatedDrawable(file: String): android.graphics.drawable.Drawable? {
+        if (android.os.Build.VERSION.SDK_INT < 28 || !file.startsWith("a")) return null
+        return try {
+            val source = android.graphics.ImageDecoder.createSource(assets, "animated/$file")
+            android.graphics.ImageDecoder.decodeDrawable(source).also {
+                if (it is android.graphics.drawable.AnimatedImageDrawable) it.start()
+            }
+        } catch (_: Exception) { null }
+    }
+
     private fun stickerTile(file: String): LinearLayout = LinearLayout(this).apply {
         orientation = 1; gravity = Gravity.CENTER; background = rounded(panel, 16); setPadding(dp(5), dp(8), dp(5), dp(7))
-        val image = ImageView(this@MainActivity).apply { setImageDrawable(StickerArt.drawable(this@MainActivity, file)); scaleType = ImageView.ScaleType.FIT_CENTER; contentDescription = StickerArt.title(file) }
+        val image = ImageView(this@MainActivity).apply { setImageDrawable(animatedDrawable(file) ?: StickerArt.drawable(this@MainActivity, file)); scaleType = ImageView.ScaleType.FIT_CENTER; contentDescription = StickerArt.title(file) }
         addView(image, LinearLayout.LayoutParams(-1, dp(100)))
         addView(text(StickerArt.title(file), 11f, muted, true).apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) })
         setOnClickListener { previewSticker(file) }
@@ -102,5 +115,5 @@ class MainActivity : Activity() {
     }
     private fun pickImage() { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).apply { type = "image/*" }, 42) }
     @Deprecated("Deprecated Android callback") override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) { super.onActivityResult(requestCode, resultCode, data); if (requestCode == 42 && resultCode == RESULT_OK && data?.data != null) Toast.makeText(this, "Photo selected. Sticker editor is not included in this build yet.", Toast.LENGTH_LONG).show() }
-    data class Pack(val name: String, val subtitle: String, val files: List<String>, val id: String, val emojis: String)
+    data class Pack(val name: String, val subtitle: String, val files: List<String>, val id: String, val emojis: String, val animated: Boolean = false)
 }
