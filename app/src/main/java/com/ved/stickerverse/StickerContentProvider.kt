@@ -10,7 +10,6 @@ import java.io.File
 import java.io.FileNotFoundException
 
 class StickerContentProvider : ContentProvider() {
-    private data class Pack(val id:String,val name:String,val files:List<String>,val emojis:List<String>,val animated:Boolean=false)
     private data class Pack(val id:String,val name:String,val start:Int,val end:Int,val emojis:List<String>)
     private val packs=listOf(
         Pack("stickerverse_funny","Funny & Meme Reactions",1,100,listOf("😂","🤣","😭")),
